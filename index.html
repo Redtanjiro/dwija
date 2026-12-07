@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Can Do It, Dwija</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* VOICE: warm, loud, joyful cheer
+   IDEA: a celebration poster that bursts open
+   PICTURE: confetti raining over one huge message
+   COLOUR/TYPE: deep magenta-violet ground, sunny yellow, rounded Baloo 2
+   LAYOUT: one centered screen, message dead center */
+:root{--bg:#3b0a57;--bg2:#6a0f6e;--ink:#fff8e7;--sun:#ffd23f;--pop:#ff5e8a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 40%,var(--bg2),var(--bg) 70%);color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;text-align:center;padding:0 max(16px,env(safe-area-inset-left,0px))}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;z-index:1;display:grid;gap:12px;justify-items:center}
+h1{margin:0;font-weight:800;font-size:clamp(44px,11vw,132px);line-height:1;text-wrap:balance;letter-spacing:-.01em;text-shadow:0 6px 0 rgba(0,0,0,.25);animation:pop .9s cubic-bezier(.2,1.6,.4,1) both}
+h1 span{color:var(--sun);display:inline-block}
+p{margin:0;font-size:clamp(18px,3vw,26px);font-weight:600;opacity:.9;animation:fade 1s .6s both}
+button{margin-top:18px;font:inherit;font-weight:800;font-size:18px;min-height:48px;padding:8px 26px;border:0;border-radius:999px;background:var(--sun);color:var(--bg);cursor:pointer;box-shadow:0 5px 0 #c99a00;animation:fade 1s .9s both}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){h1,p,button{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <h1>You can do it, <span>Dwija!</span></h1>
+  <p>Go get 'em. We believe in you. 💛</p>
+  <button id="more" type="button">More confetti!</button>
+</main>
+<script>
+{
+const c=document.getElementById('c'),x=c.getContext('2d');
+const cols=['#ffd23f','#ff5e8a','#3ee0cf','#8f7bff','#ffffff','#ff9f1c'];
+let W,H,bits=[];
+const size=()=>{const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
+size();addEventListener('resize',size);
+const burst=(n,fromX,fromY)=>{for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=4+Math.random()*10;
+bits.push({x:fromX??Math.random()*W,y:fromY??-20,vx:Math.cos(a)*s*(fromY==null?.3:1),vy:fromY==null?2+Math.random()*3:Math.sin(a)*s-6,
+w:6+Math.random()*8,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.3,col:cols[i%cols.length],life:0})}};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick=()=>{x.clearRect(0,0,W,H);
+for(const b of bits){b.vy+=.15;b.vx*=.99;b.vy*=.99;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;b.life++;
+x.save();x.translate(b.x,b.y);x.rotate(b.r);x.scale(1,Math.cos(b.life*.1));x.fillStyle=b.col;x.fillRect(-b.w/2,-b.h/2,b.w,b.h);x.restore()}
+bits=bits.filter(b=>b.y<H+40);requestAnimationFrame(tick)};
+const party=()=>{burst(reduce?60:160,W*.2,H*.6);burst(reduce?60:160,W*.8,H*.6);burst(reduce?40:120)};
+party();tick();
+if(!reduce){let k=0;const t=setInterval(()=>{burst(25);if(++k>40)clearInterval(t)},250)}
+document.getElementById('more').addEventListener('click',party);
+}
+</script>
+</body>
+</html>
